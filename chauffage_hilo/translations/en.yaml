@@ -1,0 +1,9 @@
+configuration:
+  demo:
+    name: Demo
+    description: Imaginary home, nothing is controlled.
+  mot_de_passe:
+    name: Password (optional)
+    description: Only for direct access on port 8099.
+network:
+  8099/tcp: Guest page and direct access

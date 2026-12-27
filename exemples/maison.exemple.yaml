@@ -1,0 +1,53 @@
+# Exemple complet. Le vrai fichier (maison.yaml) est créé par l'application au premier démarrage ;
+# on peut aussi partir de celui-ci. Voir docs/configuration.md.
+version: 1
+nom: Maison
+mode: observation            # observation (ne commande rien) | automatique | scenes
+
+pieces:
+  - {id: salon, nom: Salon, climate: climate.salon, puissance: sensor.salon_power, min: 14, max: 23, alias: [séjour, vivoir]}
+  - {id: chambre, nom: Chambre, climate: climate.chambre, puissance: sensor.chambre_power, min: 14, max: 22}
+  - {id: chambre_d_amis, nom: Chambre d'amis, climate: climate.chambre_d_amis, puissance: sensor.chambre_d_amis_power, min: 14, max: 23}
+
+scenes:                      # une température par pièce ; une pièce absente n'est pas touchée
+  matin:   {nom: Matin,   temperatures: {salon: 20,   chambre: 18,   chambre_d_amis: 17}}
+  jour:    {nom: Journée, temperatures: {salon: 17,   chambre: 16.5, chambre_d_amis: 16}}
+  soir:    {nom: Confort, temperatures: {salon: 20.5, chambre: 18,   chambre_d_amis: 17}}
+  nuit:    {nom: Nuit,    temperatures: {salon: 17,   chambre: 17,   chambre_d_amis: 16}}
+  absence: {nom: Absence, temperatures: {salon: 15,   chambre: 15,   chambre_d_amis: 14}}
+
+programme:                   # l'heure où la maison doit ÊTRE à cette température (sauf quand elle baisse)
+  semaine:
+    - {heure: "06:30", scene: matin}
+    - {heure: "08:00", scene: jour}
+    - {heure: "17:00", scene: soir}
+    - {heure: "22:30", scene: nuit}
+  fin_de_semaine:
+    - {heure: "08:00", scene: soir}
+    - {heure: "23:00", scene: nuit}
+journees: {}                 # exceptions : {"2027-02-15": fin_de_semaine}
+
+meteo: weather.forecast_home
+defi: sensor.defi_hilo
+compteur: sensor.meter00_power
+presence: []                 # [person.prenom] : absence automatique d'après le téléphone
+notification: null           # notify.mobile_app_telephone
+
+sejours: []
+#  - nom: Léa
+#    piece: chambre_d_amis
+#    arrivee: "2027-01-11T17:00"
+#    depart: "2027-01-29T10:00"
+#    jour: 21
+#    nuit: 19
+#    lever: "07:00"
+#    coucher: "22:30"
+#    maison_occupee: true          # elle est là le jour : la maison suit le programme de fin de semaine
+#    garder_pendant_defis: false   # true : sa chambre sort des défis Hilo (un peu moins de récompense)
+#    code: change-moi-1234         # fin du lien /invite/<code>, 8 caractères au moins
+
+reglages:
+  anticipation_max_h: 3      # préchauffage : jamais plus tôt que ça
+  absence_auto_h: 2          # personne à la maison depuis 2 h : absence
+  arrivee_avance_h: 3        # chambre de l'invitée chauffée 3 h avant
+  alerte_froid_c: 12

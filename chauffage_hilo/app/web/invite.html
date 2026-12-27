@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ma chambre</title><link rel="stylesheet" href="../web/style.css"></head>
+<body><main><div class="carte centre piece" id="c"><p>Un instant…</p></div></main>
+<script>
+const code = location.pathname.split("/").pop(), url = "../api/invite/" + encodeURIComponent(code), c = document.getElementById("c");
+const deg = v => v == null ? "–" : v.toLocaleString("fr-CA", {maximumFractionDigits: 1}) + " °C";
+let attente, voulue;
+function el(t, texte, cls) { const e = document.createElement(t); if (texte != null) e.textContent = texte; if (cls) e.className = cls; return e; }
+function montrer(d) {
+  c.textContent = "";
+  if (d.erreur) { c.append(el("h1", "Lien inactif"), el("p", "Demande un nouveau lien à la personne qui t'accueille.")); return; }
+  voulue = d.consigne;
+  c.append(el("h1", `Bonjour ${d.nom}`), el("p", d.piece, "doux"), el("p", deg(d.temperature), "temp"), el("p", "en ce moment", "doux petit"));
+  const r = el("div", null, "regl"), moins = el("button", "−"), plus = el("button", "+"), o = el("output", deg(voulue));
+  moins.setAttribute("aria-label", "Baisser"); plus.setAttribute("aria-label", "Monter");
+  const bouger = x => { voulue = Math.min(d.max, Math.max(d.min, (voulue ?? 20) + x)); o.textContent = deg(voulue); clearTimeout(attente); attente = setTimeout(envoyer, 900); };
+  moins.onclick = () => bouger(-.5); plus.onclick = () => bouger(.5);
+  moins.disabled = plus.disabled = !d.actif;
+  r.append(moins, o, plus); c.append(r, el("p", d.dit || (d.defi ? "Défi Hilo en cours : ton réglage sera appliqué à la fin." : `De ${d.min} à ${d.max} °C.`), "petit doux"));
+  c.append(el("p", "Départ : " + new Date(d.depart).toLocaleString("fr-CA", {weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit"}), "petit doux"));
+}
+async function envoyer() { const r = await fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({consigne: voulue})}); attente = null; montrer(await r.json()); }
+async function lire() { if (attente) return; try { montrer(await (await fetch(url)).json()); } catch { c.textContent = "Pas de connexion. Es-tu sur le Wi-Fi de la maison ?"; } }
+lire(); setInterval(lire, 60000);
+</script></body></html>

@@ -1,0 +1,9 @@
+configuration:
+  demo:
+    name: Démo
+    description: Maison imaginaire, pour essayer sans rien commander.
+  mot_de_passe:
+    name: Mot de passe (facultatif)
+    description: Seulement pour ouvrir l'application en direct sur le port 8099. Inutile par le menu de Home Assistant.
+network:
+  8099/tcp: Page de l'invitée et accès direct

@@ -1,0 +1,39 @@
+:root{--fond:#f4f2ee;--carte:#fff;--encre:#22262b;--doux:#6a6f76;--trait:#e2ddd5;--accent:#b4481e;--accent-doux:#f9e9e1;--froid:#2f6690;--froid-doux:#e5eef5;--ok:#2c6e49;--rayon:14px;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--fond:#17191c;--carte:#212428;--encre:#eceae6;--doux:#a3a7ad;--trait:#34383e;--accent:#f0875a;--accent-doux:#3a271f;--froid:#8dbde0;--froid-doux:#1f2d38;--ok:#7fc79c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--encre);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:920px;margin:0 auto;padding:16px 16px 96px}
+h1{font-size:1.3rem;margin:0}h2{font-size:1.05rem;margin:28px 0 10px}h3{font-size:1rem;margin:0}
+p{margin:.4em 0}.doux{color:var(--doux)}.petit{font-size:.875rem}
+[hidden]{display:none!important}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border:1px solid var(--trait);border-radius:10px;background:var(--carte);cursor:pointer}
+button:hover{border-color:var(--accent)}button:disabled{opacity:.5;cursor:default}
+button.plein{background:var(--accent);border-color:var(--accent);color:var(--carte);font-weight:600}
+button.lien{border:0;background:none;padding:4px 0;min-height:32px;color:var(--accent);text-decoration:underline}
+:focus-visible{outline:3px solid var(--froid);outline-offset:2px}
+input,select{min-height:44px;padding:8px 10px;border:1px solid var(--trait);border-radius:10px;background:var(--carte);max-width:100%}
+input[type=checkbox],input[type=radio]{min-height:0;width:20px;height:20px;accent-color:var(--accent);flex:none}
+label.champ{display:flex;flex-direction:column;gap:4px;font-size:.875rem;color:var(--doux)}label.champ>*{color:var(--encre);font-size:1rem}
+label.case{display:flex;gap:10px;align-items:flex-start;margin:10px 0}
+.carte{background:var(--carte);border:1px solid var(--trait);border-radius:var(--rayon);padding:16px}
+.avis{border-radius:var(--rayon);padding:12px 16px;margin:0 0 12px;background:var(--froid-doux)}.avis.alerte{background:var(--accent-doux)}
+.rang{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.scenes{display:flex;gap:8px;flex-wrap:wrap}.scenes button[aria-pressed=true]{background:var(--encre);color:var(--fond);border-color:var(--encre)}
+.pieces{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.piece .haut{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.piece .temp{font-size:2.3rem;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.1;margin:6px 0 2px}
+.piece .regl{display:flex;align-items:center;gap:10px;margin-top:10px}.piece .regl button{width:48px;padding:0;font-size:1.4rem}
+.piece .regl output{min-width:62px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.chauffe{font-size:.8rem;color:var(--accent);font-weight:600}
+nav{position:fixed;inset:auto 0 0 0;background:var(--carte);border-top:1px solid var(--trait);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;max-width:180px;border:0;border-radius:0;background:none;color:var(--doux);min-height:58px;padding:4px}
+nav button[aria-selected=true]{color:var(--accent);font-weight:650;box-shadow:inset 0 3px 0 var(--accent)}
+.defile{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{padding:6px;text-align:left;border-bottom:1px solid var(--trait)}th{font-weight:600;font-size:.875rem}
+td input{width:78px}.grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:10px 0}
+.etape{display:flex;gap:8px;margin:8px 0;align-items:center;flex-wrap:wrap}
+#dit{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--encre);color:var(--fond);padding:12px 18px;border-radius:12px;width:max-content;max-width:min(92vw,520px);z-index:5}
+.qr{background:#fff;padding:8px;border-radius:12px;width:200px;height:200px}
+.journal li{padding:6px 0;border-bottom:1px solid var(--trait)}.journal{list-style:none;margin:0;padding:0}
+.centre{max-width:420px;margin:8vh auto 0}

@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chauffage</title><link rel="stylesheet" href="web/style.css"></head>
+<body>
+<main>
+  <header><h1 id="nom">Chauffage</h1><span id="dehors" class="doux"></span></header>
+  <div id="avis" aria-live="polite"></div>
+  <section id="v-maison"></section><section id="v-invitee" hidden></section><section id="v-programme" hidden></section><section id="v-reglages" hidden></section>
+</main>
+<div id="dit" role="status" hidden></div>
+<nav role="tablist" aria-label="Pages" hidden>
+  <button role="tab" data-v="maison">Maison</button><button role="tab" data-v="invitee">Invitée</button>
+  <button role="tab" data-v="programme">Programme</button><button role="tab" data-v="reglages">Réglages</button>
+</nav>
+<script src="web/app.js"></script>
+</body></html>

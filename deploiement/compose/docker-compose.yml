@@ -1,0 +1,23 @@
+# Home Assistant + Chauffage Hilo sur n'importe quel Linux (serveur loué, vieil ordinateur sous Linux).
+# ADRESSE : l'adresse privée (Tailscale) du serveur. Jamais 0.0.0.0 sur un serveur loué.
+services:
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:stable
+    container_name: homeassistant
+    restart: unless-stopped
+    environment: {TZ: "${TZ:-America/Toronto}"}
+    volumes: ["./donnees/homeassistant:/config"]
+    ports: ["${ADRESSE:?lancer installer.sh}:8123:8123"]
+  chauffage:
+    build: ../../chauffage_hilo
+    container_name: chauffage-hilo
+    restart: unless-stopped
+    depends_on: [homeassistant]
+    environment:
+      TZ: "${TZ:-America/Toronto}"
+      HA_URL: http://homeassistant:8123
+      HA_TOKEN: "${HA_TOKEN:-}"
+      MOT_DE_PASSE: "${MOT_DE_PASSE:?lancer installer.sh}"
+      DOSSIER_DONNEES: /donnees
+    volumes: ["./donnees/chauffage:/donnees"]
+    ports: ["${ADRESSE}:8099:8099"]

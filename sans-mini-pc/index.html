@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mes scènes Hilo</title>
+<style>
+:root{--fond:#f4f2ee;--carte:#fff;--encre:#22262b;--doux:#646970;--trait:#e2ddd5;--accent:#b4481e;--bleu:#e5eef5;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--fond:#17191c;--carte:#212428;--encre:#eceae6;--doux:#a3a7ad;--trait:#34383e;--accent:#f0875a;--bleu:#1f2d38}}
+*{box-sizing:border-box}body{margin:0;background:var(--fond);color:var(--encre);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 60px}h1{font-size:1.5rem;margin:0 0 4px}h2{font-size:1.1rem;margin:30px 0 10px}h3{font-size:1rem;margin:0 0 8px}
+.doux{color:var(--doux)}.petit{font-size:.9rem}.carte{background:var(--carte);border:1px solid var(--trait);border-radius:14px;padding:16px;margin-bottom:12px}
+.grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.ligne{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}
+label{display:flex;flex-direction:column;gap:4px;font-size:.9rem;color:var(--doux)}label.case{flex-direction:row;align-items:flex-start;gap:10px;color:var(--encre);font-size:1rem;margin:12px 0}
+input,select,button{font:inherit;color:var(--encre);min-height:44px;padding:8px 10px;border:1px solid var(--trait);border-radius:10px;background:var(--carte);max-width:100%}
+input[type=checkbox]{min-height:0;width:20px;height:20px;accent-color:var(--accent);flex:none}button{cursor:pointer;padding:8px 16px}button.plein{background:var(--accent);color:var(--carte);border-color:var(--accent);font-weight:600}
+:focus-visible{outline:3px solid #2f6690;outline-offset:2px}.scene{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}.quand{color:var(--accent);font-weight:600}
+table{border-collapse:collapse}td{padding:3px 14px 3px 0}td:last-child{font-weight:650;font-variant-numeric:tabular-nums}.avis{background:var(--bleu);border-radius:12px;padding:12px 16px}
+@media print{.ecran{display:none}body{background:#fff;color:#000}.carte{break-inside:avoid}}
+</style></head><body><main>
+<h1>Mes scènes Hilo</h1><p class="doux">Sans aucun appareil à installer : réponds ici, puis recopie les scènes une seule fois dans l'application Hilo. Elles se lancent ensuite toutes seules à l'heure, au doigt, ou à la voix.</p>
+<div class="ecran">
+<h2>Les pièces</h2><div class="carte" id="pieces"></div>
+<h2>Une journée normale</h2><div class="carte"><div class="grille" id="heures"></div>
+<label class="case"><input type="checkbox" id="present"> Il y a quelqu'un à la maison pendant la journée</label>
+<label class="case"><input type="checkbox" id="invitee"> Une invitée est là en ce moment (ou arrive)</label>
+<label id="chInv" hidden>Sa chambre<select id="chambre"></select></label></div>
+</div>
+<h2>À créer dans Hilo</h2><p class="doux petit">Application Hilo, section des scènes : une scène par carte, avec ces températures, puis la programmation aux heures indiquées. Laisse les planchers chauffants et le chauffe-eau hors des scènes.</p>
+<div id="scenes"></div><div class="ecran"><button id="imprimer">Imprimer</button></div>
+<h2>À la voix</h2><div class="carte" id="voix"></div>
+<div class="ecran"><h2>Et s'il fait très froid ?</h2><div class="carte"><p style="margin-top:0">Les heures ci-dessus prévoient un froid d'hiver ordinaire (environ −10 °C). Regarde demain :</p>
+<div class="ligne"><input id="ville" placeholder="Ta ville" aria-label="Ta ville"><button class="plein" id="meteo">Voir demain</button></div><div id="conseil" aria-live="polite"></div></div></div>
+<h2>Les défis Hilo</h2><div class="carte"><p style="margin:0">Hilo s'en occupe : il chauffe un peu avant, baisse pendant, puis remonte. Choisis ton niveau de participation une fois dans l'application Hilo. Évite de changer une température pendant un défi : l'appareil touché en sort.</p></div>
+<p class="doux petit">Projet personnel, sans lien avec Hilo ni Hydro-Québec. Tes réponses restent dans ce navigateur ; seul le nom de ta ville est envoyé à Open-Meteo quand tu demandes la météo.</p>
+</main><script>
+"use strict";
+const $ = i => document.getElementById(i), T = {jour: [20, 17, 20.5, 17, 15], chambre: [18, 16.5, 18, 17, 15], autre: [17, 16, 17, 16, 14]};
+const H = {lever: ["Lever", "06:30"], depart: ["Départ", "08:00"], retour: ["Retour", "17:00"], coucher: ["Coucher", "22:30"], lever_fds: ["Lever, fin de semaine", "08:00"], coucher_fds: ["Coucher, fin de semaine", "23:00"]};
+let e = {pieces: [{nom: "Salon", genre: "jour"}, {nom: "Chambre", genre: "chambre"}, {nom: "Chambre d'amis", genre: "autre"}], h: Object.fromEntries(Object.entries(H).map(([k, v]) => [k, v[1]])), present: false, invitee: false, chambre: 2, ville: ""};
+try { e = {...e, ...JSON.parse(localStorage.getItem("scenes-hilo") || "{}")}; } catch { /* stockage refusé : on repart de l'exemple */ }
+const el = (t, p, ...c) => { const x = document.createElement(t); Object.assign(x, p || {}); x.append(...c.flat().filter(Boolean)); return x; };
+const deg = v => v.toLocaleString("fr-CA") + " °C", min = h => { const [a, b] = h.split(":").map(Number); return a * 60 + b; };
+const dite = m => { m = ((m % 1440) + 1440) % 1440; return `${Math.floor(m / 60)} h` + (m % 60 ? " " + String(m % 60).padStart(2, "0") : ""); };
+/* avance pour gagner environ 3 °C avec des plinthes ordinaires, arrondie au quart d'heure */
+const avance = ext => Math.min(180, Math.max(30, Math.round((60 - (ext + 5) * 4) / 15) * 15));
+function garder() { try { localStorage.setItem("scenes-hilo", JSON.stringify(e)); } catch { /* rien */ } resultat(); }
+function scenes(ext) {
+  const inv = e.invitee && e.pieces[e.chambre], occupe = e.present || inv, a = avance(ext);
+  const temps = i => e.pieces.map((p, k) => [p.nom, inv && k === e.chambre ? (i === 3 ? 19 : 21) : i === 1 && occupe && p.genre === "jour" ? T.jour[2] : T[p.genre][i]]);
+  const s = (nom, i, quand, cle) => ({nom, temps: temps(i), quand, cle}), h = k => min(e.h[k]);
+  return [s("Matin", 0, [[h("lever") - a, "du lundi au vendredi"]], "lever"), s("Journée", 1, [[h("depart"), "du lundi au vendredi"]]),
+    s("Confort", 2, [[h("retour") - (occupe ? 0 : a), "du lundi au vendredi"], [h("lever_fds") - a, "samedi et dimanche"]], occupe ? null : "retour"),
+    s("Nuit", 3, [[h("coucher"), "du lundi au vendredi"], [h("coucher_fds"), "samedi et dimanche"]]), s("Absence", 4, [])];
+}
+function resultat() {
+  $("scenes").replaceChildren(...scenes(-10).map(s => el("div", {className: "carte scene"}, el("div", {}, el("h3", {textContent: s.nom}),
+    s.quand.length ? s.quand.map(([m, j]) => el("div", {}, el("span", {className: "quand", textContent: dite(m)}), ` ${j}`)) : el("div", {className: "doux", textContent: "Pas d'heure : à lancer en partant."})),
+    el("table", {}, s.temps.map(([n, t]) => el("tr", {}, el("td", {textContent: n}), el("td", {textContent: deg(t)})))))));
+  $("chInv").hidden = !e.invitee;
+  $("chambre").replaceChildren(...e.pieces.map((p, i) => el("option", {value: i, textContent: p.nom, selected: i === e.chambre})));
+  $("voix").replaceChildren(el("p", {style: "margin-top:0"}, "Associe ton compte Hilo dans l'application Google Home ou Alexa, puis dis :"),
+    el("ul", {}, [`« Active Nuit », « Active Absence », « Active Confort »`, "« Règle la température du salon à 21 degrés »", "« Augmente la température de la chambre de 2 degrés »"].map(x => el("li", {textContent: x}))),
+    el("p", {className: "doux petit", style: "margin-bottom:0"}, "Dans Google Home ou Alexa, une routine peut aussi lancer une scène avec ta propre phrase, comme « bonne nuit » ou « je pars »."));
+}
+function formulaire() {
+  $("pieces").replaceChildren(...e.pieces.map((p, i) => el("div", {className: "ligne"}, el("input", {value: p.nom, ariaLabel: "Nom de la pièce", oninput: x => { p.nom = x.target.value; garder(); }}),
+    el("select", {ariaLabel: "Genre de pièce", onchange: x => { p.genre = x.target.value; garder(); }}, [["jour", "Pièce de jour"], ["chambre", "Chambre"], ["autre", "Autre"]].map(([v, t]) => el("option", {value: v, textContent: t, selected: v === p.genre}))),
+    el("button", {textContent: "Retirer", onclick: () => { e.pieces.splice(i, 1); e.chambre = Math.max(0, Math.min(e.chambre - (i < e.chambre ? 1 : 0), e.pieces.length - 1)); formulaire(); garder(); }}))),
+    el("button", {textContent: "Ajouter une pièce", onclick: () => { e.pieces.push({nom: "Nouvelle pièce", genre: "autre"}); formulaire(); garder(); }}));
+  $("heures").replaceChildren(...Object.entries(H).map(([k, [t]]) => el("label", {}, t, el("input", {type: "time", value: e.h[k], onchange: x => { if (x.target.value) { e.h[k] = x.target.value; garder(); } }}))));
+  $("present").checked = e.present; $("invitee").checked = e.invitee; $("ville").value = e.ville;
+}
+$("present").onchange = x => { e.present = x.target.checked; garder(); }; $("invitee").onchange = x => { e.invitee = x.target.checked; garder(); };
+$("chambre").onchange = x => { e.chambre = +x.target.value; garder(); }; $("imprimer").onclick = () => print();
+$("meteo").onclick = async () => {
+  e.ville = $("ville").value.trim(); if (!e.ville) return; garder(); $("conseil").textContent = "Un instant…";
+  try {
+    const g = await (await fetch("https://geocoding-api.open-meteo.com/v1/search?count=10&language=fr&name=" + encodeURIComponent(e.ville))).json();
+    const v = (g.results || []).find(r => r.country_code === "CA") || g.results?.[0]; if (!v) { $("conseil").textContent = "Ville introuvable."; return; }
+    const m = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${v.latitude}&longitude=${v.longitude}&hourly=temperature_2m&timezone=auto&forecast_days=2`)).json();
+    const d = new Date(), t = m.hourly.temperature_2m.slice(24, 48), we = [5, 6].includes(d.getDay());   // demain samedi ou dimanche
+    const a = we ? [["lever_fds", "Confort"]] : [["lever", "Matin"], ...(e.present || e.invitee ? [] : [["retour", "Confort"]])];
+    const l = a.map(([k, nom]) => { const f = Math.min(...t.slice(Math.max(0, Math.floor(min(e.h[k]) / 60) - 3), Math.floor(min(e.h[k]) / 60) + 1)), x = avance(f), dx = x - avance(-10);
+      return `${nom} : ${Math.round(f)} °C dehors, ` + (Math.abs(dx) < 30 ? "l'heure habituelle convient." : `mieux vaut la lancer vers ${dite(min(e.h[k]) - x)}.`); });
+    $("conseil").replaceChildren(el("div", {className: "avis"}, el("strong", {textContent: `Demain à ${v.name}`}), l.map(x => el("div", {textContent: x}))));
+  } catch { $("conseil").textContent = "Météo injoignable pour le moment. Repère : par −20 °C, une heure plus tôt ; par −25 °C et moins, une heure et demie."; }
+};
+formulaire(); resultat();
+</script></body></html>

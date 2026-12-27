@@ -1,0 +1,11 @@
+.env
+.env.*
+donnees/
+**/donnees/
+__pycache__/
+*.pyc
+*.sqlite
+.pytest_cache/
+maison.yaml
+maison.precedent.yaml
+etat.json

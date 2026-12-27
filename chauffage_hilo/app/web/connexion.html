@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chauffage</title><link rel="stylesheet" href="web/style.css"></head>
+<body><main><form class="carte centre" id="f"><h1>Chauffage</h1>
+<label class="champ" style="margin:16px 0">Mot de passe<input id="m" type="password" autocomplete="current-password" required autofocus></label>
+<button class="plein">Entrer</button><p id="e" role="alert" class="petit"></p></form></main>
+<script>
+document.getElementById("f").onsubmit = async ev => { ev.preventDefault();
+  const r = await fetch("connexion", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({mot_de_passe: document.getElementById("m").value})});
+  if (r.ok) location.reload(); else document.getElementById("e").textContent = (await r.json()).erreur; };
+</script></body></html>
