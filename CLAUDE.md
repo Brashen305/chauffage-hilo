@@ -53,5 +53,5 @@ Si la personne travaille sur sa propre copie du dépôt, mettre l'adresse de sa 
 ## Ce qui n'a pas été vérifié
 
 - Le projet avec de **vrais** thermostats Hilo (l'installation d'origine utilise la même intégration, mais un autre code).
-- La construction de l'image Docker et l'installation dans Home Assistant OS. En cas d'erreur, lire le journal de construction en premier.
+- L'installation dans Home Assistant OS. L'image Docker, elle, est construite et démarrée en démo à chaque envoi sur GitHub (processeur Intel/AMD seulement, pas celui du Green). En cas d'erreur, lire le journal de construction en premier.
 - Les noms exacts des menus : Home Assistant, Hilo, Google et Alexa les changent. Se fier à l'écran de la personne.
