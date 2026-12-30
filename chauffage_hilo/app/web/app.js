@@ -54,7 +54,7 @@ function entete() {
 }
 
 /* ------------------------------------------------------------ Maison */
-function carte(p) {
+function carte(p, fleches) {
   const v = enAttente[p.id]?.v ?? p.voulue ?? p.consigne, fige = etat.mode === "observation" || !p.disponible;
   const bouger = x => {
     const n = Math.min(p.max, Math.max(p.min, Math.round((v + x) * 2) / 2));
@@ -63,7 +63,7 @@ function carte(p) {
     dessiner();
   };
   return el("article.carte.piece", null,
-    el("div.haut", null, el("h3", null, p.nom), p.chauffe ? el("span.chauffe", null, "chauffe") : null),
+    el("div.haut", null, el("h3", null, p.nom), p.chauffe ? el("span.chauffe", null, "chauffe") : null, fleches),
     el("div.temp", null, p.disponible ? deg(p.temperature) : "Muet"),
     el("p.petit.doux", null, p.disponible ? p.raison : "Le thermostat ne répond pas."),
     el("div.regl", null,
@@ -81,7 +81,8 @@ function vMaison() {
   if (absent) b.push(el("p.doux", null, absent.retour ? `Absence jusqu'à ${jour(absent.retour * 1000)} ${heure(absent.retour * 1000)} : la maison sera chaude à cette heure.` : "Absence, jusqu'à « Je reviens »."));
   else if (etat.prochain) b.push(el("p.doux", null, `Prochaine scène : ${etat.prochain.scene}, ${jour(etat.prochain.quand)} à ${heure(etat.prochain.quand)}. `,
     etat.scene_main ? el("button.lien", {onclick: () => agir({action: "programme"})}, "Reprendre le programme") : null));
-  b.push(el("div.pieces", {style: "margin-top:16px"}, etat.pieces.map(carte)));
+  if (Plan.modifie()) return Plan.pieces();
+  b.push(...Plan.pieces().filter(Boolean));
   if (etat.compteur_w != null) b.push(el("p.doux.petit", null, `La maison consomme ${(etat.compteur_w / 1000).toLocaleString("fr-CA", {maximumFractionDigits: 1})} kW en ce moment.`));
   return b;
 }
@@ -218,10 +219,11 @@ function dessiner(force) {
   if (!etat.configuree) vue = "maison";
   for (const v of VUES) { $("#v-" + v).hidden = v !== vue; document.querySelector(`nav [data-v=${v}]`).setAttribute("aria-selected", String(v === vue)); }
   /* les formulaires ne sont pas redessinés pendant qu'on écrit dedans */
-  if (!force && (vue !== "maison" || !etat.configuree || depart && $("#v-maison input"))) return;
+  if (!force && (vue !== "maison" || !etat.configuree || depart && $("#v-maison input") || Plan.modifie())) return;
   const f = document.activeElement?.getAttribute?.("aria-label");
   const b = {maison: () => depart ? [vDepart()] : vMaison(), invitee: vInvitee, programme: vProgramme, reglages: vReglages}[vue]();
-  $("#v-" + vue).replaceChildren(...b);
+  $("#v-" + vue).replaceChildren(...b.flat().filter(Boolean));
+  if (vue === "maison") Plan.apres();
   if (f) [...document.querySelectorAll("main button[aria-label], main input[aria-label]")].find(x => x.getAttribute("aria-label") === f)?.focus({preventScroll: true});
 }
 async function lire(premier) {

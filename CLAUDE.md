@@ -34,7 +34,7 @@ Tu aides une personne qui a des thermostats Hilo (Québec) à installer et adapt
 | `appli.py` | Le cycle d'une minute, la mémoire, les actions |
 | `voix.py` | Phrases d'Assist et ce qu'elles font |
 | `ha.py` | Client Home Assistant et liste blanche |
-| `serveur.py`, `../web/` | API, accès, pages |
+| `serveur.py`, `../web/` | API, accès, pages ; `plan.js` (plan facultatif : cartes, plan, 3D, placement au doigt), `vue3d.js` (relief, affichage seulement, même fichier que dans `plan-maison`) |
 | `demo.py` | Maison simulée (démo et tests) |
 
 Ordre des priorités (`moteur.py`) : défi, réglage à la main, invitée, absence, scène choisie, programme.

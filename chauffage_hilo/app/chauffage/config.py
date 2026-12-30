@@ -20,7 +20,7 @@ TEMP_MIN, TEMP_MAX = 5.0, 28.0      # bornes absolues, quoi que dise le fichier
 
 VIDE = {
     "version": 1, "nom": "Maison", "mode": "observation", "pieces": [], "scenes": {}, "programme": {"semaine": [], "fin_de_semaine": []},
-    "journees": {}, "meteo": None, "defi": None, "compteur": None, "presence": [], "notification": None, "sejours": [],
+    "journees": {}, "meteo": None, "defi": None, "compteur": None, "presence": [], "notification": None, "sejours": [], "plan": [],
     "reglages": {"anticipation_max_h": 3.0, "absence_auto_h": 2.0, "arrivee_avance_h": 3.0, "alerte_froid_c": 12.0},
 }
 
@@ -70,6 +70,30 @@ def _moment(v, quoi: str) -> str:
     return d.replace(tzinfo=None).isoformat(timespec="minutes")
 
 
+def _plan(plan: list, ids: set) -> list:
+    """Plan facultatif : un rectangle par pièce, unité libre. Sans thermostat : un nom seulement. Une pièce retirée quitte le plan."""
+    res, vues = [], set()
+    for p in plan:
+        if not isinstance(p, dict):
+            raise ErreurConfig("plan : une pièce est illisible")
+        pid, nom = p.get("piece"), str(p.get("nom") or "").strip()[:40]
+        if pid and pid not in ids:
+            continue
+        if not pid and not nom:
+            raise ErreurConfig("plan : une pièce sans thermostat doit avoir un nom")
+        if (pid or "~" + nom) in vues:
+            raise ErreurConfig(f"plan : « {pid or nom} » en double")
+        vues.add(pid or "~" + nom)
+        try:
+            x, y, l, h = (round(float(p[k]), 1) for k in ("x", "y", "l", "h"))
+        except (KeyError, TypeError, ValueError):
+            raise ErreurConfig("plan : il faut x, y, l et h pour chaque pièce") from None
+        if not (all(-500 <= v <= 500 for v in (x, y)) and all(1 <= v <= 500 for v in (l, h))):
+            raise ErreurConfig("plan : position ou taille hors limites")
+        res.append({"piece": pid, **({} if pid else {"nom": nom}), "x": x, "y": y, "l": l, "h": h})
+    return res
+
+
 def valider(brut: dict | None) -> dict:
     """Vérifie et complète une configuration ; lève ErreurConfig avec un message lisible."""
     if brut is not None and not isinstance(brut, dict):
@@ -101,6 +125,7 @@ def valider(brut: dict | None) -> dict:
             raise ErreurConfig(f"{p['nom']} : le minimum dépasse le maximum")
         p.setdefault("puissance", None)
         p.setdefault("alias", [])
+    c["plan"] = _plan(c["plan"], ids)
     for sid, s in c["scenes"].items():
         s.setdefault("nom", SCENES_BASE.get(sid, sid))
         s["temperatures"] = {pid: _temp(t, f"Scène {s['nom']}") for pid, t in (s.get("temperatures") or {}).items() if t is not None}

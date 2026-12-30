@@ -355,3 +355,34 @@ def test_ha_injoignable_puis_revient(banc):
         await app.cycle()
         assert app.etat["erreur"] is None
     lancer(scenario())
+
+
+# ------------------------------------------------------------------ plan facultatif
+def test_plan_facultatif_et_verifie():
+    base = {"pieces": [{"id": "salon", "nom": "Salon", "climate": "climate.salon"}]}
+    assert config.valider(base)["plan"] == []
+    p = config.valider({**base, "plan": [{"piece": "salon", "x": 0, "y": 0, "l": 14, "h": 11}, {"nom": "Couloir", "x": 14, "y": 0, "l": 4, "h": 11},
+                                          {"piece": "partie", "x": 0, "y": 0, "l": 5, "h": 5}]})["plan"]
+    assert [(x["piece"], x.get("nom")) for x in p] == [("salon", None), (None, "Couloir")]      # une pièce retirée quitte le plan
+    assert config.valider({**base, "plan": p})["plan"] == p
+    for mauvais in ({"piece": "salon"}, {"x": 0, "y": 0, "l": 5, "h": 5}, {"piece": "salon", "x": 0, "y": 0, "l": 0, "h": 5}, {"piece": "salon", "x": "a", "y": 0, "l": 5, "h": 5}, "salon"):
+        with pytest.raises(config.ErreurConfig):
+            config.valider({**base, "plan": [mauvais]})
+
+
+def test_plan_ne_commande_rien():
+    """Le plan et la 3D n'ont aucune commande à eux : la carte de la pièce fait tout. Adresses relatives (Home Assistant)."""
+    web = Path(config.__file__).parent.parent / "web"
+    page = (web / "index.html").read_text(encoding="utf-8")
+    assert page.index("web/vue3d.js") < page.index("web/plan.js") < page.index("web/app.js")
+    for f in ("plan.js", "vue3d.js"):
+        js = (web / f).read_text(encoding="utf-8")
+        assert not any(x in js for x in ("fetch(", "api(", "agir(", '"/web', '"/api')), f
+
+
+def test_version_partout():
+    import yaml
+    from chauffage import VERSION
+    racine = Path(__file__).parent.parent
+    assert yaml.safe_load((racine / "chauffage_hilo" / "config.yaml").read_text(encoding="utf-8"))["version"] == VERSION
+    assert (racine / "chauffage_hilo" / "CHANGELOG.md").read_text(encoding="utf-8").startswith(f"# {VERSION}")

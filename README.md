@@ -30,6 +30,7 @@ Un mini-serveur maison existant convient aussi (Proxmox, NAS, le MSI de l'instal
 - **Défis Hilo.** Elle ne touche à rien pendant un défi, puis remet le programme.
 - **Invitée.** Dates, températures de jour et de nuit, et un code QR pour régler sa chambre, sans accès au reste.
 - **Réglages à la main respectés.** Au mur, dans Hilo, par Google ou Alexa : ça tient jusqu'au prochain changement du programme.
+- **Plan et 3D, si on veut.** On place ses pièces au doigt, et elles apparaissent en relief : voir [plan](docs/plan.md).
 - **Voix.** « Je pars », « bonne nuit », « il fait froid dans la chambre » : voir [voix](docs/voix.md).
 
 **Elle ne commande que les thermostats cochés**, entre 5 et 28 °C. Jamais le chauffe-eau, jamais un interrupteur.
@@ -51,4 +52,4 @@ Puis http://localhost:8099 : une maison imaginaire. Sous Windows (PowerShell) : 
 
 ## Tous les guides
 
-[Sans appareil](docs/sans-appareil.md) · [Home Assistant OS](docs/home-assistant-os.md) · [Serveur loué](docs/serveur-loue.md) · [Voix](docs/voix.md) · [Invitée](docs/invitee.md) · [Configuration](docs/configuration.md) · [Leçons apprises](docs/lecons.md) · [Dépannage](docs/depannage.md)
+[Sans appareil](docs/sans-appareil.md) · [Home Assistant OS](docs/home-assistant-os.md) · [Serveur loué](docs/serveur-loue.md) · [Voix](docs/voix.md) · [Invitée](docs/invitee.md) · [Plan et 3D](docs/plan.md) · [Configuration](docs/configuration.md) · [Leçons apprises](docs/lecons.md) · [Dépannage](docs/depannage.md)
