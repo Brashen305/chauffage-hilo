@@ -19,6 +19,8 @@ Des semaines d'essais sur l'installation d'origine, pour ne pas les refaire.
 - **« Je pars » se touche souvent avant de sortir.** Le téléphone est encore à la maison : ne pas annuler l'absence pour ça.
 - **Position inconnue n'est pas absent.** Un téléphone éteint ne doit pas refroidir la maison.
 - **Respecter le mur.** Si l'application défait ce que quelqu'un vient de régler, on cesse de lui faire confiance.
+- **Un séjour fini doit se voir.** Le chauffage s'arrêtait à l'heure du départ, mais la page affichait encore l'invité : on a cru à une panne.
+- **Un bouton « Enregistrer ».** Sans lui, une valeur touchée par erreur s'applique tout de suite.
 - **Toujours dire pourquoi.** « préchauffage pour 17 h (1 h 20 d'avance, −18 °C dehors) » évite la plupart des questions.
 - **Observer d'abord.** Une journée sans rien commander montre les erreurs sans avoir froid.
 

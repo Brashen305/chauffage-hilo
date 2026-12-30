@@ -145,7 +145,7 @@ function vInvitee() {
   const b = conf.sejours.map((s, i) => {
     const lien = `${adresse()}/invite/${s.code}`, p = conf.pieces.find(x => x.id === s.piece);
     const date = d => new Date(d).toLocaleString("fr-CA", {weekday: "short", day: "numeric", month: "long", hour: "numeric", minute: "2-digit"});
-    return el("div.carte", {style: "margin-bottom:12px"}, el("h3", null, `${s.nom}, ${p?.nom}`), el("p.doux", null, `Du ${date(s.arrivee)} au ${date(s.depart)}. ${deg(s.jour)} le jour, ${deg(s.nuit)} la nuit.`),
+    return el("div.carte", {style: "margin-bottom:12px"}, el("h3", null, `${s.nom}, ${p?.nom}${new Date(s.depart) < new Date() ? " (terminé)" : ""}`), el("p.doux", null, `Du ${date(s.arrivee)} au ${date(s.depart)}. ${deg(s.jour)} le jour, ${deg(s.nuit)} la nuit.`),
       el("div.rang", null, el("img.qr", {src: `api/qr/${s.code}?url=${encodeURIComponent(lien)}`, alt: "Code QR du lien de l'invitée"}),
         el("div", {style: "flex:1;min-width:220px"}, el("p.petit", null, "Ce lien lui permet de régler sa chambre, et rien d'autre, sur le Wi-Fi de la maison. Il s'active la veille de l'arrivée."), el("p.petit", {style: "word-break:break-all"}, lien),
           el("div.rang", null, el("button", {onclick: () => navigator.clipboard?.writeText(lien).then(() => dire("Lien copié."), () => dire("Copie impossible : sélectionne le lien.")) ?? dire("Sélectionne le lien pour le copier.")}, "Copier"),
